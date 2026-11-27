@@ -314,6 +314,50 @@ dev.off()
 
 
 
+png('img/IndexDensity_2026_V1_only.png', width=6, height = 4, units='in', res=400)
+
+par(mfrow=c(1,1), mar=c(1,1,1,1), oma=c(3,3,1,1))
+plot(c(min(SimIndexDF_V1$Year),max(SimIndexDF_V1$Year)+1),
+     c(min(qs_V1$Lower), max(qs_V1$Upper)),
+     col='white',xlab="",ylab="")
+
+Yrs <- unique(SimIndexDF_V1$Year)
+axis(side=1, labels=Yrs, at=Yrs)
+mtext(side=1, outer=TRUE, 'Year', line=1, font=2)
+mtext(side=2, outer=TRUE, 'Index', line=1, font=2)
+
+alpha <- 50
+col1 <- '#0000ff60'
+col2 <- '#A3E2A3'
+lwd <- 2
+
+for (i in seq_along(Yrs)) {
+  vec_v1 <- SimIndexDF_V1 |> dplyr::filter(Year==Yrs[i]) |> dplyr::pull(Value)
+  lower_v1 <- quantile(vec_v1, 0.025)
+  upper_v1 <- quantile(vec_v1, 0.975)
+  dens_v1 <- densalator(vec_v1)
+
+
+
+  if (!all(is.na(dens_v1))) {
+    ys = 0.95*(dens_v1$y / max(dens_v1$y,na.rm=T))
+    polygon(Yrs[i]+ys,dens_v1$x,col=makeTransparent(col1, alpha),border=NA )
+    lines(range(Yrs[i]+ys), rep(lower_v1, 2), lty=2, col =col1, lwd =lwd)
+    lines(range(Yrs[i]+ys), rep(upper_v1, 2), lty=2, col =col1, lwd =lwd)
+  }
+
+
+  Obs <- Index |> dplyr::filter(YearC==Yrs[i]) |> dplyr::pull(StIndex)
+  if (length(Obs)>0)
+    lines(Yrs[i]+c(0,0.95),rep(Obs,2),lwd=3)
+}
+legend('topleft', cex=1,legend = c("Predicted", "Observed"),
+       text.col=c(col1, col2, 'black'),
+       text.font=2,bty='n')
+
+dev.off()
+
+
 #
 # library(ggridges)
 #
